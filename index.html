@@ -59,7 +59,7 @@ const SFX={
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 
 /* ---------- 状態 ---------- */
-const START_Z=11.5,RUCK_Z=14.6,SH_Z=13.9,SH_X=-3.0,LAT=5.2;
+const START_Z=11.5,RUCK_Z=4.2,SH_Z=4.9,SH_X=-2.0,LAT=5.2;
 let mode='title',round=null,lastRes=null;
 let streak=0,runScore=0,best=load('tackle_best',0);
 let shake=0,flash=0,flashCol='255,255,255',pulse=0,hbT=0,resT=0;
@@ -292,7 +292,7 @@ function drawSH(r){
 }
 function drawRuck(r){
   const rel=RUCK_Z-r.defZ;if(rel<1)return;
-  const hs=[[-2.9,0.85,0.55],[-2.3,1.0,0.6],[-1.75,0.85,0.5],[-2.6,0.7,0.55]];
+  const hs=[[-2.3,0.85,0.55],[-1.7,1.0,0.6],[-1.15,0.85,0.5],[-2.0,0.7,0.55]];
   for(const pass of [0,1])for(const [x,h,w] of hs){const p=proj(r,x,rel,0);ctx.beginPath();ctx.ellipse(p.x,p.y-h*p.s*0.5,w*p.s+(pass?0:1.5),h*p.s*0.55+(pass?0:1.5),0,0,Math.PI*2);ctx.fillStyle=pass?INK:RIM;ctx.fill();}
 }
 function drawFlightBall(r){
@@ -322,9 +322,11 @@ function drawWorld(r){
   for(let zw=0;zw<=60;zw+=5){const rel=zw-r.defZ;if(rel<0.7)continue;const y=HZ+r.camH*F/rel;const a=(zw%10===0?0.16:0.07)*clamp(1-rel/60,0.2,1);
     ctx.strokeStyle='rgba(220,235,220,'+a+')';ctx.beginPath();ctx.moveTo(-GW,y);ctx.lineTo(GW*2,y);ctx.stroke();}
   for(const xw of [-9,9]){const a=proj(r,xw,0.7,0),b=proj(r,xw,80,0);ctx.strokeStyle='rgba(220,235,220,0.12)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  // 奥から順に描く：ランナーがSHより奥ならランナーを先に
+  const rel=r.attZ-r.defZ,far=r.attZ>SH_Z;
+  if(far&&rel>0.35)drawRunner(r,rel);
   drawRuck(r);drawSH(r);drawFlightBall(r);
-  const rel=r.attZ-r.defZ;
-  if(rel>0.35)drawRunner(r,rel);
+  if(!far&&rel>0.35)drawRunner(r,rel);
   if(mode==='play'&&r.phase==='live')drawRing(r,rel);
   drawSelf(r);
 }
